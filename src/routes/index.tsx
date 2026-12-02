@@ -1,12 +1,15 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowDownToLine, ArrowRight } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import poiLogo from '~/assets/poi.svg?url'
 import { DownloadError } from '~/components/download/download-error'
+import '~/components/poi-preview.css'
 import { Transition } from '~/components/transition'
 import { buttonVariants } from '~/components/ui/button'
 import { getPlatformSpecLabel } from '~/lib/platform-labels'
 import { loadRequestAwarePageData } from '~/lib/page-data'
+import { OS } from '~/lib/target'
 import { m } from '~/paraglide/messages'
 
 export const Route = createFileRoute('/')({
@@ -17,6 +20,59 @@ export const Route = createFileRoute('/')({
   component: HomePage,
   errorComponent: DownloadError,
 })
+
+const PoiPreview = lazy(() =>
+  import('~/components/poi-preview').then(({ PoiPreview }) => ({
+    default: PoiPreview,
+  })),
+)
+
+function HomePreview({ os }: { os: OS }) {
+  const slot = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (!slot.current) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        observer.disconnect()
+        setVisible(true)
+      }
+    })
+    observer.observe(slot.current)
+    return () => observer.disconnect()
+  }, [])
+
+  // Share the responsive window geometry with the loaded preview so the
+  // desktop split and the stacked mobile panel reserve their actual heights.
+  const placeholder = (
+    <div className="poi-preview invisible" aria-hidden="true">
+      <div className="poi-preview-window">
+        {os !== OS.macos && <div className="poi-preview-menu" />}
+        <div className="poi-preview-body">
+          <div className="poi-preview-game">
+            <div className="aspect-[5/3]" />
+            <div className="poi-preview-status" />
+          </div>
+          <div className="poi-client-panel text-[0.9em]" />
+        </div>
+      </div>
+    </div>
+  )
+  return (
+    <div
+      ref={slot}
+      className="relative mx-[4%] my-20 w-0 max-w-[960px] flex-1 max-[700px]:m-0 max-[700px]:w-[88%] max-[700px]:flex-none"
+    >
+      {visible ? (
+        <Suspense fallback={placeholder}>
+          <PoiPreview os={os} />
+        </Suspense>
+      ) : (
+        placeholder
+      )}
+    </div>
+  )
+}
 
 function HomePage() {
   const data = Route.useLoaderData()
@@ -30,7 +86,7 @@ function HomePage() {
   return (
     <Transition
       variant="home"
-      className="harbour-home relative flex min-h-[690px] flex-1 overflow-hidden max-[700px]:min-h-[calc(100svh_-_126px)] max-[700px]:pb-[330px]"
+      className="harbour-home relative flex min-h-[690px] flex-1 items-center overflow-hidden max-[700px]:min-h-[calc(100svh_-_126px)] max-[700px]:flex-col max-[700px]:pb-24"
     >
       <section
         className="relative z-[1] ml-[5.7%] flex min-h-[690px] w-[38%] max-w-[560px] flex-col justify-center pt-[55px] pb-[100px] max-[700px]:mx-[6%] max-[700px]:min-h-0 max-[700px]:w-[88%] max-[700px]:max-w-[550px] max-[700px]:pt-12 max-[700px]:pb-10 min-[701px]:max-[1100px]:w-[43%]"
@@ -125,6 +181,7 @@ function HomePage() {
           {m.changelog()} <span aria-hidden="true">→</span>
         </Link>
       </section>
+      <HomePreview os={data.platform.os} />
       <div className="absolute right-6 bottom-4 z-10 flex flex-col items-end gap-2 sm:right-10 sm:bottom-8">
         <span
           className="text-sm tracking-widest text-muted-foreground"

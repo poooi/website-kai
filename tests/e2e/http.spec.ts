@@ -15,7 +15,9 @@ test('renders the isolated TanStack preview route', async ({ page }) => {
   const response = await page.goto('/')
 
   await expect(page.getByRole('heading', { name: 'poi' })).toBeVisible()
-  const logo = page.locator('.harbour-home img')
+  const logo = page.locator(
+    '.harbour-home section[aria-labelledby="brand"] img',
+  )
   await expect(logo).toHaveAttribute('src', /\/assets\/poi-[^/]+\.svg$/)
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     'href',
