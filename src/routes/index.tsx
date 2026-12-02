@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import poiLogo from '~/assets/poi.svg?url'
 import { DownloadError } from '~/components/download/download-error'
-import '~/components/poi-preview.css'
+import { PoiPreviewFrame } from '~/components/poi-preview-frame'
 import { Transition } from '~/components/transition'
 import { buttonVariants } from '~/components/ui/button'
 import { getPlatformSpecLabel } from '~/lib/platform-labels'
@@ -42,26 +42,11 @@ function HomePreview({ os }: { os: OS }) {
     return () => observer.disconnect()
   }, [])
 
-  // Share the responsive window geometry with the loaded preview so the
-  // desktop split and the stacked mobile panel reserve their actual heights.
-  const placeholder = (
-    <div className="poi-preview invisible" aria-hidden="true">
-      <div className="poi-preview-window">
-        {os !== OS.macos && <div className="poi-preview-menu" />}
-        <div className="poi-preview-body">
-          <div className="poi-preview-game">
-            <div className="aspect-[5/3]" />
-            <div className="poi-preview-status" />
-          </div>
-          <div className="poi-client-panel text-[0.9em]" />
-        </div>
-      </div>
-    </div>
-  )
+  const placeholder = <PoiPreviewFrame mac={os === OS.macos} />
   return (
     <div
       ref={slot}
-      className="relative mx-[4%] my-20 w-0 max-w-[960px] flex-1 max-[700px]:m-0 max-[700px]:w-[88%] max-[700px]:flex-none"
+      className="relative mx-[4%] my-20 w-0 max-w-[960px] flex-1 max-lg:m-0 max-lg:w-[88%] max-lg:flex-none min-[1101px]:mr-[2.7%] min-[1101px]:ml-[5.3%] min-[1101px]:-translate-y-7"
     >
       {visible ? (
         <Suspense fallback={placeholder}>
@@ -86,10 +71,10 @@ function HomePage() {
   return (
     <Transition
       variant="home"
-      className="harbour-home relative flex min-h-[690px] flex-1 items-center overflow-hidden max-[700px]:min-h-[calc(100svh_-_126px)] max-[700px]:flex-col max-[700px]:pb-24"
+      className="harbour-home relative flex min-h-[690px] flex-1 items-center overflow-hidden max-lg:min-h-[calc(100svh_-_126px)] max-lg:flex-col max-lg:pb-24"
     >
       <section
-        className="relative z-[1] ml-[5.7%] flex min-h-[690px] w-[38%] max-w-[560px] flex-col justify-center pt-[55px] pb-[100px] max-[700px]:mx-[6%] max-[700px]:min-h-0 max-[700px]:w-[88%] max-[700px]:max-w-[550px] max-[700px]:pt-12 max-[700px]:pb-10 min-[701px]:max-[1100px]:w-[43%]"
+        className="relative z-[1] ml-[5.7%] flex min-h-[690px] w-[38%] max-w-[560px] flex-col justify-center pt-[55px] pb-[100px] max-lg:mx-[6%] max-lg:min-h-0 max-lg:w-[88%] max-lg:max-w-none max-lg:pt-12 max-lg:pb-10 lg:max-[1100px]:w-[36%]"
         aria-labelledby="brand"
       >
         <div className="flex items-center gap-[22px] max-[700px]:gap-[18px]">
@@ -107,7 +92,7 @@ function HomePage() {
             {m.name()}
           </h1>
         </div>
-        <p className="mt-[30px] mb-[38px] max-w-[430px] text-[clamp(23px,2vw,32px)] leading-[1.6] font-medium text-pretty [word-break:auto-phrase] text-copy max-[700px]:mt-6 max-[700px]:mb-7 max-[700px]:text-[23px] min-[701px]:max-[1100px]:max-w-[360px] min-[701px]:max-[1100px]:text-2xl/[1.6]">
+        <p className="mt-[30px] mb-[38px] max-w-[430px] text-[clamp(23px,2vw,32px)] leading-[1.6] font-medium text-pretty [word-break:auto-phrase] text-copy max-[700px]:mt-6 max-[700px]:mb-7 max-[700px]:text-[23px] lg:max-[1100px]:max-w-[360px] lg:max-[1100px]:text-2xl/[1.6]">
           <span className="block">{m.harbourIntro()}</span>
           <span className="block">{m.harbourTools()}</span>
         </p>

@@ -25,7 +25,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/zh-Hans')
     const preview = page.locator('.poi-preview-window')
-    await preview.scrollIntoViewIfNeeded()
+    await preview.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await expect(preview.locator('.docks')).toHaveCount(2)
     for (const dock of await preview.locator('.docks').all()) {
       const fits = await dock.evaluate((card) => {

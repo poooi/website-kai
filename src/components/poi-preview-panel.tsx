@@ -19,7 +19,25 @@ import {
   PreviewProphet,
   PreviewPluginDrawer,
 } from './poi-preview-extras'
-import './poi-preview-panel.css'
+import itemIcons from '~/assets/poi-preview-icons.webp'
+import shipSilhouettes from '~/assets/poi-preview-silhouettes.webp'
+import { cn } from '~/lib/utils'
+
+const card =
+  'min-h-0 min-w-0 rounded-[.24em] bg-white px-[.64em] py-[.36em] ring-1 ring-[#d6d9df] dark:bg-[#252a31] dark:ring-[#404854]'
+const slotRow = 'flex items-center gap-[.55em] text-[.87em] whitespace-nowrap'
+const dockGrid =
+  'docks grid grid-rows-[repeat(4,minmax(1.32em,1fr))] items-center'
+const muted = 'text-[#5f6b7c] dark:text-[#bdc3cd]'
+const pill =
+  'ml-auto whitespace-nowrap rounded-[.25em] px-[.36em] py-[.08em] font-medium'
+const bluePill = 'bg-(--poi-tag) text-(--poi-accent)'
+const amber = 'bg-[#c8761929] text-[#aa620c] dark:text-[#ffb366]'
+const quantity = 'rounded-[.18em] px-[.35em] py-[.15em] font-medium'
+const questTitle = 'min-w-0 truncate border-l-[.25em] pl-[.4em]'
+const gauge = 'col-span-2 block h-[.45em] rounded-[.2em] bg-[#238551]'
+const fleetButton =
+  'min-w-0 border-r border-black/15 leading-[1.25] text-white aria-pressed:brightness-80 aria-pressed:shadow-[inset_0_.12em_.3em_#0005]'
 
 type Equipment = readonly [type: keyof typeof gear, improvement?: string]
 type Ship = readonly [
@@ -283,10 +301,13 @@ type Tab = Exclude<(typeof tabs)[number][0], 'plugins'>
 function ItemIcon({ index, label }: { index: number; label: string }) {
   return (
     <i
-      className="item-icon"
+      className="inline-block size-[1.45em] flex-none [background-size:1600%_100%] bg-no-repeat"
       aria-hidden="true"
       title={label}
-      style={{ backgroundPositionX: `${(index / 15) * 100}%` }}
+      style={{
+        backgroundImage: `url(${itemIcons})`,
+        backgroundPositionX: `${(index / 15) * 100}%`,
+      }}
     />
   )
 }
@@ -298,8 +319,9 @@ function EquipmentIcon({ item }: { item: Equipment }) {
     <i
       title={equipmentName(item)}
       aria-hidden="true"
-      className="item-icon equipment-icon"
+      className="inline-block size-[1.5em] flex-none [background-size:3200%_200%] bg-no-repeat [background-position-y:50%]"
       style={{
+        backgroundImage: `url(${itemIcons})`,
         backgroundPositionX: `${((16 + gear[item[0]].icon) / 31) * 100}%`,
       }}
     />
@@ -307,12 +329,22 @@ function EquipmentIcon({ item }: { item: Equipment }) {
 }
 
 // Four columns and two rows in the generated monochrome portrait sheet.
-function ShipPortrait({ frame }: { frame: number }) {
+function ShipPortrait({
+  frame,
+  className,
+}: {
+  frame: number
+  className: string
+}) {
   return (
     <span
-      className="ship-portrait"
+      className={cn(
+        'block aspect-square max-w-full justify-self-center bg-[#465b6c] [mask-size:400%_200%] mask-no-repeat dark:bg-[#b4c3d0]',
+        className,
+      )}
       aria-hidden="true"
       style={{
+        maskImage: `url(${shipSilhouettes})`,
         maskPosition: `${((frame % 4) / 3) * 100}% ${Math.floor(frame / 4) * 100}%`,
       }}
     />
@@ -324,38 +356,53 @@ function ShipRow({ ship, detailed }: { ship: Ship; detailed: boolean }) {
   const name = shipName()
   return (
     <div
-      className={detailed ? 'ship-row detailed' : 'ship-row'}
+      className={cn(
+        'grid items-center',
+        detailed
+          ? 'min-h-[2.25em] grid-cols-[3.2em_minmax(0,1.3fr)_minmax(0,1.1fr)_.55fr_1.45fr] grid-rows-[1.2em_2em] gap-x-[.4em] border-b border-[#d6d9df] py-[.35em] dark:border-[#404854]'
+          : 'min-h-0 grid-cols-[2.7em_minmax(0,1fr)_minmax(0,1.13fr)] gap-[.25em]',
+      )}
       title={`${name} · Lv. ${level} · ${equipment.map(equipmentName).join(' / ')}`}
     >
-      <ShipPortrait frame={frame} />
-      <div className="ship-name">
-        <strong>{name}</strong>
-        <small>Lv. {level}</small>
+      <ShipPortrait
+        frame={frame}
+        className={detailed ? 'row-span-2 h-full' : 'h-full max-h-[2.2em]'}
+      />
+      <div className={cn('min-w-0', detailed && 'row-span-2')}>
+        <strong className="block truncate text-[.91em] font-semibold">
+          {name}
+        </strong>
+        <small className={cn('block text-[.69em]', muted)}>Lv. {level}</small>
       </div>
       {detailed && (
-        <div className="ship-type">
+        <div className={cn('col-start-3 col-end-6 text-[.78em]', muted)}>
           {tags[tag]()}　
           {tag === 'BBV' || tag === 'AV' || tag === 'CT'
             ? m.previewPanelSlow()
             : m.previewPanelFast()}
         </div>
       )}
-      <div className="ship-values">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-y-[.25em] text-[.86em] whitespace-nowrap">
         <span>
           {hp} / {hp}
         </span>
-        <span className={condition >= 50 ? 'morale sparkle' : 'morale'}>
+        <span
+          className={cn(
+            'text-[.91em] after:ml-[.16em] after:inline-block after:h-[.8em] after:w-[.5em] after:rounded-[.1em] after:align-baseline',
+            condition >= 50 ? 'after:bg-[#ffc940]' : 'after:bg-[#a2a8ae]',
+          )}
+        >
           {condition}
         </span>
-        <i className="hp" />
+        <i className={gauge} />
       </div>
       {detailed && (
         <>
-          <div className="supply">
-            <i />
-            <i />
+          <div className="grid gap-[.32em]">
+            <i className={gauge} />
+            <i className={gauge} />
           </div>
-          <div className="equipment">
+          <div className="flex items-center justify-around">
             {equipment.map((item, i) => (
               <EquipmentIcon key={i} item={item} />
             ))}
@@ -377,12 +424,22 @@ function FleetView({
 }) {
   const fleet = fleets[selected]
   return (
-    <div className="fleet-content">
-      <div className="fleet-buttons">
+    <div className={detailed ? undefined : 'flex h-full flex-col'}>
+      <div
+        className={cn(
+          'mt-[.05em] mb-[.25em] grid grid-cols-[repeat(4,1fr)_.75fr]',
+          detailed && 'text-[1.02em]',
+        )}
+      >
         {roman.map((n, i) => (
           <button
             type="button"
             key={n}
+            className={cn(
+              fleetButton,
+              'bg-[#2d72d2] first:rounded-l-[.22em] first:bg-[#238551] nth-4:rounded-r-[.22em]',
+              detailed ? 'py-[.4em]' : 'py-[.1em]',
+            )}
             aria-label={m.previewFleetNumber({ number: i + 1 })}
             aria-pressed={selected === i}
             onClick={() => onSelect(i)}
@@ -392,6 +449,11 @@ function FleetView({
         ))}
         <button
           type="button"
+          className={cn(
+            fleetButton,
+            'ml-[.4em] rounded-[.22em] bg-[#238551]',
+            detailed ? 'py-[.4em]' : 'py-[.1em]',
+          )}
           aria-label={m.previewPanelAirbase()}
           aria-pressed={selected === 4}
           onClick={() => onSelect(4)}
@@ -402,7 +464,7 @@ function FleetView({
       {fleet ? (
         <>
           {detailed ? (
-            <div className="full-stats">
+            <div className="flex justify-between gap-[.2em] py-[.5em]">
               {[
                 [m.previewPanelSpeed(), fleet.stats[0]()],
                 [
@@ -421,14 +483,16 @@ function FleetView({
                   selected ? expeditions[selected - 1]?.[2] : '00:00:00',
                 ],
               ].map(([label, value]) => (
-                <div key={label}>
-                  <small>{label}</small>
+                <div key={label} className="text-[.9em] whitespace-nowrap">
+                  <small className={cn('block text-[.82em]', muted)}>
+                    {label}
+                  </small>
                   {value}
                 </div>
               ))}
             </div>
           ) : (
-            <div className="mini-stats">
+            <div className="flex min-h-[1.85em] items-center justify-around text-[.93em] whitespace-nowrap">
               <span>{fleet.stats[0]()}</span>
               <span>
                 {m.previewPanelAirPower()} {fleet.stats[1]}
@@ -438,23 +502,34 @@ function FleetView({
               </span>
             </div>
           )}
-          <div className="ship-list">
+          <div
+            className={
+              detailed
+                ? 'flex flex-col gap-[.25em]'
+                : 'grid min-h-0 flex-1 grid-rows-6 gap-[.12em]'
+            }
+          >
             {fleet.ships.map((s) => (
               <ShipRow key={s[1]} ship={s} detailed={detailed} />
             ))}
           </div>
         </>
       ) : (
-        <div className="landbase">
+        <div className="py-[.45em]">
           <strong>[6] {m.previewPanelCentralWaters()}</strong>
           {[1, 2, 3].map((n, i) => (
-            <div key={n}>
+            <div
+              key={n}
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-[.3em] py-[.45em]"
+            >
               <FontAwesomeIcon icon={faPlaneDeparture} />
               <span>{m.previewPanelSquadron({ number: n })}</span>
               <b>
                 {i === 0 ? m.previewPanelDefense() : m.previewPanelStandby()}
               </b>
-              <small>18 / 18</small>
+              <small className={cn('col-start-2 col-end-4', muted)}>
+                18 / 18
+              </small>
             </div>
           ))}
         </div>
@@ -465,60 +540,81 @@ function FleetView({
 
 function DockPanels() {
   return (
-    <div className="overview-column dock-column">
-      <div className="panel-card docks" aria-label={m.previewPanelDocking()}>
+    <div className="grid min-w-0 grid-rows-[repeat(2,minmax(max-content,8fr))_minmax(max-content,6fr)_minmax(max-content,10fr)] gap-[.35em]">
+      <div className={cn(card, dockGrid)} aria-label={m.previewPanelDocking()}>
         {[m.previewPanelYuudachi(), m.previewPanelYukikaze()].map((name, i) => (
-          <div key={name}>
-            <ShipPortrait frame={i ? 6 : 4} />
-            <span>{name}</span>
-            <b className={i ? 'pill green' : 'pill'}>
+          <div key={name} className={slotRow}>
+            <ShipPortrait className="h-[1.3em] flex-none" frame={i ? 6 : 4} />
+            <span className="min-w-0 truncate">{name}</span>
+            <b
+              className={cn(
+                pill,
+                i
+                  ? 'bg-[#23855122] text-[#238551] dark:text-[#71cf98]'
+                  : bluePill,
+              )}
+            >
               {i ? '00:00:29' : '01:29:59'}
             </b>
           </div>
         ))}
         {[1, 2].map((n) => (
-          <div key={n}>
-            <FontAwesomeIcon icon={faLock} />
+          <div key={n} className={slotRow}>
+            <FontAwesomeIcon className={cn('w-[1.3em]', muted)} icon={faLock} />
             {m.previewPanelLocked()}
           </div>
         ))}
       </div>
       <div
-        className="panel-card docks"
+        className={cn(card, dockGrid)}
         aria-label={m.previewPanelConstruction()}
       >
         {[1, 2, 3, 4].map((i) => (
-          <div key={i}>
-            <FontAwesomeIcon icon={faInbox} />
+          <div key={i} className={slotRow}>
+            <FontAwesomeIcon
+              className={cn('w-[1.3em]', muted)}
+              icon={faInbox}
+            />
             {m.previewPanelEmpty()}
           </div>
         ))}
       </div>
       <div
-        className="panel-card expeditions"
+        className={cn(card, 'flex flex-col justify-around')}
         aria-label={m.previewPanelExpedition()}
       >
         {expeditions.map(([id, name, time]) => (
-          <div key={id}>
-            <span>
+          <div key={id} className={slotRow}>
+            <span className="min-w-0 truncate">
               {id} - {name()}
             </span>
-            <b className="pill">{time}</b>
+            <b className={cn(pill, bluePill)}>{time}</b>
           </div>
         ))}
       </div>
-      <div className="panel-card quests" aria-label={m.previewPanelQuest()}>
-        <div>
-          <span>Bd1 - {m.previewPanelDailyQuest()}</span>
-          <b className="pill grey">{m.previewPanelInProgress()}</b>
+      <div
+        className={cn(card, 'flex flex-col gap-[.5em] pt-[.6em]')}
+        aria-label={m.previewPanelQuest()}
+      >
+        <div className={slotRow}>
+          <span className={cn(questTitle, 'border-[#e65b59]')}>
+            Bd1 - {m.previewPanelDailyQuest()}
+          </span>
+          <b className={cn(pill, 'bg-(--poi-bg)', muted)}>
+            {m.previewPanelInProgress()}
+          </b>
         </div>
-        <div>
-          <span>Bw1 - {m.previewPanelWeeklyQuest()}</span>
-          <b className="pill amber">55 / 78</b>
+        <div className={slotRow}>
+          <span className={cn(questTitle, 'border-[#db943f]')}>
+            Bw1 - {m.previewPanelWeeklyQuest()}
+          </span>
+          <b className={cn(pill, amber)}>55 / 78</b>
         </div>
         {[1, 2, 3].map((i) => (
-          <div key={i}>
-            <span>{m.previewPanelEmptyQuest()}</span>
+          <div key={i} className={slotRow}>
+            <span className={cn(questTitle, 'border-[#d3d9df]')}>
+              {m.previewPanelEmptyQuest()}
+            </span>
           </div>
         ))}
       </div>
@@ -539,9 +635,9 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
     if (id === 4) onLog(m.previewPanelAirbaseLog())
   }
   return (
-    <div className="poi-client-panel">
+    <div className="poi-client-panel flex min-h-0 min-w-0 flex-col bg-(--poi-bg) font-[Ubuntu,'Helvetica_Neue',Helvetica,Arial,'Microsoft_YaHei',sans-serif] text-[.9em] leading-[1.3] text-(--poi-fg) tabular-nums [&_button]:cursor-pointer [&_button:focus-visible]:outline-[.18em] [&_button:focus-visible]:outline-offset-[-.18em] [&_button:focus-visible]:outline-(--poi-accent) [&_button:focus-visible]:outline-solid">
       <div
-        className="panel-tabs"
+        className="grid flex-none grid-cols-[2fr_2fr_2.6fr_.8fr_1fr] gap-[.6em] px-[.6em]"
         role="group"
         aria-label={m.previewPanelPanel()}
       >
@@ -549,6 +645,7 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
           <button
             type="button"
             key={id}
+            className="flex h-[2.65em] min-w-0 items-center justify-center gap-[.45em] border-b-[.18em] border-transparent text-[1.14em] whitespace-nowrap hover:text-(--poi-accent) aria-expanded:text-(--poi-accent) aria-pressed:border-current aria-pressed:text-(--poi-accent)"
             aria-label={label()}
             title={label()}
             aria-expanded={id === 'plugins' ? drawer : undefined}
@@ -564,37 +661,57 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
           </button>
         ))}
       </div>
-      <div className="panel-page">
-        <div className="panel-scroll" key={tab} inert={drawer || undefined}>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          className="h-full [scrollbar-width:none] overflow-auto overscroll-contain px-[.62em] pt-[.2em] pb-[.4em] inert:opacity-40"
+          key={tab}
+          inert={drawer || undefined}
+        >
           {tab === 'overview' && (
-            <div className="overview-grid">
-              <div className="panel-card admiral">
+            <div className="grid h-full grid-cols-2 grid-rows-[auto_minmax(0,1fr)] gap-[.35em]">
+              <div
+                className={cn(
+                  card,
+                  'col-span-2 flex min-h-[2.65em] flex-wrap items-center gap-[.5em] text-[.86em] whitespace-nowrap',
+                )}
+              >
                 <span>
                   Lv. 119　{m.previewPanelAdmiral()}{' '}
-                  <b>{m.previewPanelRank()}</b>
+                  <b className={cn(quantity, 'bg-(--poi-bg)')}>
+                    {m.previewPanelRank()}
+                  </b>
                 </span>
                 <span>
-                  {m.previewPanelShips()}: <b>314 / 320</b>
+                  {m.previewPanelShips()}:{' '}
+                  <b className={cn(quantity, 'bg-(--poi-bg)')}>314 / 320</b>
                 </span>
                 <span>
-                  {m.previewPanelEquip()}: <b className="amber">1388 / 1397</b>
+                  {m.previewPanelEquip()}:{' '}
+                  <b className={cn(quantity, amber)}>1388 / 1397</b>
                 </span>
-                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                <FontAwesomeIcon className="ml-auto" icon={faMagnifyingGlass} />
                 <FontAwesomeIcon icon={faCalendar} />
               </div>
-              <div className="overview-column main-column">
+              <div className="grid min-w-0 grid-rows-[minmax(0,8fr)_minmax(0,24fr)] gap-[.35em]">
                 <div
-                  className="panel-card materials"
+                  className={cn(
+                    card,
+                    'materials grid grid-cols-2 content-evenly',
+                  )}
                   aria-label={m.previewPanelMaterials()}
                 >
                   {materials.map(([i, name, value]) => (
-                    <span key={i} title={name()}>
+                    <span
+                      key={i}
+                      title={name()}
+                      className="grid grid-cols-[1.45em_6ch] items-center justify-center gap-[.5em] text-[.94em]"
+                    >
                       <ItemIcon index={i} label={name()} />
                       {value}
                     </span>
                   ))}
                 </div>
-                <div className="panel-card fleet">
+                <div className={card}>
                   <FleetView selected={fleet} onSelect={selectFleet} />
                 </div>
               </div>
@@ -602,7 +719,7 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
             </div>
           )}
           {tab === 'fleet' && (
-            <div className="panel-card fleet-detail">
+            <div className={cn(card, 'min-h-full px-[.65em] py-[.5em]')}>
               <FleetView detailed selected={fleet} onSelect={selectFleet} />
             </div>
           )}
