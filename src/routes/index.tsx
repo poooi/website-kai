@@ -46,7 +46,7 @@ function HomePreview({ os }: { os: OS }) {
   return (
     <div
       ref={slot}
-      className="relative mx-[4%] my-20 w-0 max-w-[960px] flex-1 max-lg:m-0 max-lg:w-[88%] max-lg:flex-none min-[1101px]:mr-[2.7%] min-[1101px]:ml-[5.3%] min-[1101px]:-translate-y-7"
+      className="relative mx-[4%] my-20 w-0 max-w-[960px] flex-1 max-lg:m-0 max-lg:w-[88%] max-lg:flex-none min-[1101px]:mr-[2.7%] min-[1101px]:ml-[5.3%] min-[1101px]:-translate-y-7 min-[1800px]:mr-[5.7%] min-[1800px]:max-w-[clamp(960px,46vw,1320px)]"
     >
       {visible ? (
         <Suspense fallback={placeholder}>
@@ -71,7 +71,7 @@ function HomePage() {
   return (
     <Transition
       variant="home"
-      className="harbour-home relative flex min-h-[690px] flex-1 items-center overflow-hidden max-lg:min-h-[calc(100svh_-_126px)] max-lg:flex-col max-lg:pb-24"
+      className="harbour-home relative flex min-h-[690px] flex-1 items-center overflow-hidden max-lg:min-h-[calc(100svh_-_126px)] max-lg:flex-col max-lg:pb-24 min-[1800px]:justify-between min-[2560px]:px-[max(0px,calc((100%_-_2560px)/2))]"
     >
       <section
         className="relative z-[1] ml-[5.7%] flex min-h-[690px] w-[38%] max-w-[560px] flex-col justify-center pt-[55px] pb-[100px] max-lg:mx-[6%] max-lg:min-h-0 max-lg:w-[88%] max-lg:max-w-none max-lg:pt-12 max-lg:pb-10 lg:max-[1100px]:w-[36%]"
