@@ -195,7 +195,7 @@ test('applies the web font after a late arrival instead of keeping the fallback'
     await expect
       .poll(() =>
         page
-          .locator('.harbour-home img')
+          .locator('.harbour-home section[aria-labelledby="brand"] img')
           .evaluate((image: HTMLImageElement) => image.currentSrc),
       )
       .toMatch(/\/assets\/poi-[^/]+\.svg$/)

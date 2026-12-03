@@ -1,5 +1,120 @@
 import { expect, test } from '@playwright/test'
 
+test.describe('home port clock', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' })
+
+  test('loads the local harbor scene and changes it at each time boundary', async ({
+    page,
+  }) => {
+    // 12:59 UTC is 04:59 in Los Angeles in December.
+    await page.clock.install({ time: new Date('2026-12-02T12:59:00Z') })
+    const requestedScenes = new Set<string>()
+    page.on('request', (request) => {
+      const scene =
+        /\/poi-preview-harbor(?:-(dawn|dusk|night))?(?:-[\w-]+)?\.webp$/.exec(
+          new URL(request.url()).pathname,
+        )
+      if (scene) requestedScenes.add(scene[1] ?? 'day')
+    })
+    await page.goto('/zh-Hans')
+    const stage = page.locator('.kc-stage')
+    const clock = page.locator('.kc-clock')
+    await expect(clock).toHaveText('12/0204:59')
+    await expect(stage).toHaveCSS('background-image', /harbor-night/)
+    await expect.poll(() => [...requestedScenes]).toEqual(['night'])
+
+    await page.clock.pauseAt(new Date('2026-12-02T12:59:55Z'))
+    for (const [advance, time, scene, image] of [
+      [5000, '05:00', 'dawn', /harbor-dawn/],
+      [
+        3 * 3600_000,
+        '08:00',
+        'day',
+        /harbor(?!-(?:dawn|dusk|night))(?:-[\w-]+)?\.webp/,
+      ],
+      [9 * 3600_000, '17:00', 'dusk', /harbor-dusk/],
+      [3 * 3600_000, '20:00', 'night', /harbor-night/],
+    ] as const) {
+      await page.clock.fastForward(advance)
+      await expect(clock).toHaveText(`12/02${time}`)
+      await expect(stage).toHaveCSS('background-image', image)
+      await expect.poll(() => requestedScenes.has(scene)).toBe(true)
+    }
+    expect([...requestedScenes]).toEqual(['night', 'dawn', 'day', 'dusk'])
+  })
+
+  test('follows local midnight and a system clock change', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-02T07:59:00Z') })
+    await page.goto('/zh-Hans')
+    const clock = page.locator('.kc-clock')
+    await expect(clock).toHaveText('12/0123:59')
+    await page.clock.pauseAt(new Date('2026-12-02T07:59:55Z'))
+    await page.clock.fastForward(5000)
+    await expect(clock).toHaveText('12/0200:00')
+
+    await page.clock.setSystemTime(new Date('2026-12-03T19:07:00Z'))
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(clock).toHaveText('12/0311:07')
+  })
+})
+
+for (const width of [1440, 390]) {
+  test(`keeps the poi window fixed while switching panels at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/zh-Hans')
+    const preview = page.locator('.poi-preview-window')
+    await preview.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(preview.locator('.docks')).toHaveCount(2)
+    for (const dock of await preview.locator('.docks').all()) {
+      const fits = await dock.evaluate((card) => {
+        const bounds = card.getBoundingClientRect()
+        const slots = [...card.children].map((slot) =>
+          slot.getBoundingClientRect(),
+        )
+        return (
+          slots.length === 4 &&
+          slots.every(
+            (slot, i) =>
+              slot.top >= (slots[i - 1]?.bottom ?? bounds.top) - 1 &&
+              slot.bottom <= bounds.bottom + 1,
+          )
+        )
+      })
+      expect(fits).toBe(true)
+    }
+    const resources = await preview
+      .locator('.materials > span')
+      .evaluateAll((cells) =>
+        cells.map((cell) => {
+          const value = document.createRange()
+          value.selectNodeContents(cell.lastChild!)
+          return [
+            cell.firstElementChild!.getBoundingClientRect().left,
+            value.getBoundingClientRect().left,
+          ]
+        }),
+      )
+    expect(resources).toHaveLength(8)
+    for (let i = 2; i < resources.length; i++) {
+      expect(resources[i]).toEqual(resources[i % 2])
+    }
+    const size = () =>
+      preview.evaluate((el) => [el.clientWidth, el.clientHeight])
+    const initial = await size()
+    for (const label of ['舰队', '未卜先知', '设置', '网络设置', '插件抽屉']) {
+      const button = preview.getByRole('button', { name: label, exact: true })
+      await button.click()
+      await expect(button).toHaveAttribute(
+        label === '插件抽屉' ? 'aria-expanded' : 'aria-pressed',
+        'true',
+      )
+      expect(await size()).toEqual(initial)
+    }
+  })
+}
+
 test('keeps the home release error readable above the persistent map', async ({
   page,
 }) => {

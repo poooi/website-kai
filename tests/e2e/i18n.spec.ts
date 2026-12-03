@@ -164,7 +164,10 @@ test('serves TanStack header navigation controls', async ({ page }) => {
     'href',
     '/en/credits',
   )
-  await expect(page.getByRole('main').locator('img')).toHaveAttribute('alt', '')
+  const brandLogo = page.locator(
+    '.harbour-home section[aria-labelledby="brand"] img',
+  )
+  await expect(brandLogo).toHaveAttribute('alt', '')
 })
 
 test('keeps the compact header navigation readable at 320px in French', async ({
