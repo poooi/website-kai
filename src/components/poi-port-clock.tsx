@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
-export function PoiPortClock() {
+export function usePortTime() {
   const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
@@ -24,6 +24,10 @@ export function PoiPortClock() {
     }
   }, [])
 
+  return now
+}
+
+export function PoiPortClock({ now }: { now: Date | null }) {
   return (
     <div className="kc-clock absolute bottom-[1.4cqw] left-[1.5cqw] z-[1] text-[3.65cqw] leading-[1.04] tracking-[-0.09cqw] text-shadow-[0_0.12cqw_0.32cqw_#160f0c,0_0_0.8cqw_#160f0caa]">
       <small className="mb-[0.3cqw] block text-[2.35cqw]">

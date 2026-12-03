@@ -3,6 +3,46 @@ import { expect, test } from '@playwright/test'
 test.describe('home port clock', () => {
   test.use({ timezoneId: 'America/Los_Angeles' })
 
+  test('loads the local harbor scene and changes it at each time boundary', async ({
+    page,
+  }) => {
+    // 12:59 UTC is 04:59 in Los Angeles in December.
+    await page.clock.install({ time: new Date('2026-12-02T12:59:00Z') })
+    const requestedScenes = new Set<string>()
+    page.on('request', (request) => {
+      const scene =
+        /\/poi-preview-harbor(?:-(dawn|dusk|night))?(?:-[\w-]+)?\.webp$/.exec(
+          new URL(request.url()).pathname,
+        )
+      if (scene) requestedScenes.add(scene[1] ?? 'day')
+    })
+    await page.goto('/zh-Hans')
+    const stage = page.locator('.kc-stage')
+    const clock = page.locator('.kc-clock')
+    await expect(clock).toHaveText('12/0204:59')
+    await expect(stage).toHaveCSS('background-image', /harbor-night/)
+    await expect.poll(() => [...requestedScenes]).toEqual(['night'])
+
+    await page.clock.pauseAt(new Date('2026-12-02T12:59:55Z'))
+    for (const [advance, time, scene, image] of [
+      [5000, '05:00', 'dawn', /harbor-dawn/],
+      [
+        3 * 3600_000,
+        '08:00',
+        'day',
+        /harbor(?!-(?:dawn|dusk|night))(?:-[\w-]+)?\.webp/,
+      ],
+      [9 * 3600_000, '17:00', 'dusk', /harbor-dusk/],
+      [3 * 3600_000, '20:00', 'night', /harbor-night/],
+    ] as const) {
+      await page.clock.fastForward(advance)
+      await expect(clock).toHaveText(`12/02${time}`)
+      await expect(stage).toHaveCSS('background-image', image)
+      await expect.poll(() => requestedScenes.has(scene)).toBe(true)
+    }
+    expect([...requestedScenes]).toEqual(['night', 'dawn', 'day', 'dusk'])
+  })
+
   test('follows local midnight and a system clock change', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-02T07:59:00Z') })
     await page.goto('/zh-Hans')

@@ -1,5 +1,5 @@
 import secretary from '~/assets/poi-preview-secretary.webp'
-import { PoiPortClock } from './poi-port-clock'
+import { PoiPortClock, usePortTime } from './poi-port-clock'
 
 // These isolated command emblems come from the game in the poooi/poi README.
 // https://user-images.githubusercontent.com/3816900/58731579-ae9fb480-8421-11e9-8a28-f7002f84c0ae.png
@@ -92,7 +92,18 @@ function PortHud() {
   )
 }
 
+function harborBackground(now: Date | null) {
+  if (!now) return ''
+  const hour = now.getHours()
+  if (hour < 5 || hour >= 20)
+    return "bg-[url('../assets/poi-preview-harbor-night.webp')]"
+  if (hour < 8) return "bg-[url('../assets/poi-preview-harbor-dawn.webp')]"
+  if (hour < 17) return "bg-[url('../assets/poi-preview-harbor.webp')]"
+  return "bg-[url('../assets/poi-preview-harbor-dusk.webp')]"
+}
+
 export function PoiPreviewGame({ mac }: { mac: boolean }) {
+  const now = usePortTime()
   return (
     <div
       className="poi-game-scene @container relative flex aspect-5/3 w-full flex-col overflow-hidden bg-[#262523] font-[family-name:Arial,'Yu_Gothic',sans-serif] text-white"
@@ -112,7 +123,9 @@ export function PoiPreviewGame({ mac }: { mac: boolean }) {
       >
         <span className="sr-only">母港</span>
       </span>
-      <div className="kc-stage relative isolate flex-1 bg-[#ac9875] bg-[url('../assets/poi-preview-harbor.webp')] bg-cover bg-top bg-no-repeat">
+      <div
+        className={`kc-stage relative isolate flex-1 bg-[#ac9875] bg-cover bg-top bg-no-repeat ${harborBackground(now)}`}
+      >
         <img
           className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
           src={secretary}
@@ -128,7 +141,7 @@ export function PoiPreviewGame({ mac }: { mac: boolean }) {
             </span>
           ))}
         </div>
-        <PoiPortClock />
+        <PoiPortClock now={now} />
         <span
           className={`${instrumentRim} bottom-[0.85cqw] left-[45%] gap-[0.55cqw] rounded-[2cqw] bg-[linear-gradient(#807964,#4c433c)] py-[0.12cqw] pr-[1.7cqw] pl-[0.25cqw] font-[family-name:'Yu_Mincho',serif] text-[1.32cqw] leading-[1.2] font-bold`}
         >
