@@ -28,7 +28,7 @@ const portLinks = [
   ['図鑑表示'],
   ['アイテム'],
   ['模様替え'],
-  ['任務', 'クエスト'],
+  ['任務'],
 ] as const
 
 const instrumentRim =
