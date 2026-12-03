@@ -245,5 +245,14 @@
   "previewPrefUpdates": "Check for updates on startup",
   "previewPrefSummary": "Open-source, cross-platform KanColle browser",
   "previewPrefGuide": "User guide",
-  "previewPrefMegabytes": "MB"
+  "previewPrefMegabytes": "MB",
+  "exploreInteractiveHint": "Choose a feature below to locate it in poi, or interact directly with the window.",
+  "exploreFeatureControls": "Game controls",
+  "exploreFeatureProxy": "Network proxy",
+  "exploreFeatureOverview": "Admiral, resources & fleets",
+  "exploreFeatureDocks": "Expeditions, docks & quests",
+  "exploreFeatureAlerts": "Notifications & sortie checks",
+  "exploreFeatureAppearance": "Appearance & layout",
+  "exploreFeatureLanguages": "Multi-language interface",
+  "exploreFeaturePlugins": "Plugin extensions"
 }

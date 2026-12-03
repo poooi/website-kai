@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import poiLogo from '~/assets/poi.svg?url'
 import { DownloadError } from '~/components/download/download-error'
 import { PoiPreviewFrame } from '~/components/poi-preview-frame'
+import { isPoiPreviewLoaded } from '~/components/poi-preview-state'
 import { Transition } from '~/components/transition'
 import { buttonVariants } from '~/components/ui/button'
 import { getPlatformSpecLabel } from '~/lib/platform-labels'
@@ -29,9 +30,10 @@ const PoiPreview = lazy(() =>
 
 function HomePreview({ os }: { os: OS }) {
   const slot = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(isPoiPreviewLoaded)
+  const [animateEntry] = useState(() => !isPoiPreviewLoaded())
   useEffect(() => {
-    if (!slot.current) return
+    if (visible || !slot.current) return
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) {
         observer.disconnect()
@@ -40,7 +42,7 @@ function HomePreview({ os }: { os: OS }) {
     })
     observer.observe(slot.current)
     return () => observer.disconnect()
-  }, [])
+  }, [visible])
 
   const placeholder = <PoiPreviewFrame mac={os === OS.macos} />
   return (
@@ -50,7 +52,7 @@ function HomePreview({ os }: { os: OS }) {
     >
       {visible ? (
         <Suspense fallback={placeholder}>
-          <PoiPreview os={os} />
+          <PoiPreview os={os} animateEntry={animateEntry} />
         </Suspense>
       ) : (
         placeholder
@@ -159,12 +161,18 @@ function HomePage() {
         {data.platform.isMobile && (
           <p className="mb-5 max-w-[430px] text-copy">{m.mobileHint()}</p>
         )}
-        <Link
-          className="text-link self-start text-base font-medium"
-          to="/changelog"
-        >
-          {m.changelog()} <span aria-hidden="true">→</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link
+            className="text-link text-base font-medium"
+            to="/explore"
+            viewTransition
+          >
+            {m.explore()} <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="text-link text-base font-medium" to="/changelog">
+            {m.changelog()} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
       <HomePreview os={data.platform.os} />
       <div className="absolute right-6 bottom-4 z-10 flex flex-col items-end gap-2 sm:right-10 sm:bottom-8">

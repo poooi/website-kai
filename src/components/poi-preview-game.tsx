@@ -1,10 +1,17 @@
+import harborDawn from '~/assets/poi-preview-harbor-dawn.webp'
+import harborDusk from '~/assets/poi-preview-harbor-dusk.webp'
+import harborNight from '~/assets/poi-preview-harbor-night.webp'
+import harborDay from '~/assets/poi-preview-harbor.webp'
+import itemIcons from '~/assets/poi-preview-icons.webp'
+import portCommands from '~/assets/poi-preview-port-commands.webp'
 import secretary from '~/assets/poi-preview-secretary.webp'
 import { PoiPortClock, usePortTime } from './poi-port-clock'
 
 // These isolated command emblems come from the game in the poooi/poi README.
 // https://user-images.githubusercontent.com/3816900/58731579-ae9fb480-8421-11e9-8a28-f7002f84c0ae.png
 const commandSprite =
-  "absolute bg-[url('../assets/poi-preview-port-commands.webp')] bg-size-[60cqw_30cqw] bg-no-repeat drop-shadow-[0.15cqw_0.28cqw_0.18cqw_#19140888]"
+  'absolute bg-size-[60cqw_30cqw] bg-no-repeat drop-shadow-[0.15cqw_0.28cqw_0.18cqw_#19140888]'
+const commandSpriteStyle = { backgroundImage: `url(${portCommands})` }
 
 // Each position locates a command in the room and selects its tile from the atlas.
 const commands = [
@@ -38,8 +45,11 @@ function Stock({ id, value }: { id: number; value: number }) {
   return (
     <span className="inline-flex items-center gap-[0.3cqw]">
       <i
-        className="size-[1.8cqw] flex-none bg-[url('../assets/poi-preview-icons.webp')] bg-size-[1600%_100%] bg-center bg-no-repeat"
-        style={{ backgroundPositionX: `${((id - 1) * 100) / 15}%` }}
+        className="size-[1.8cqw] flex-none bg-size-[1600%_100%] bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url(${itemIcons})`,
+          backgroundPositionX: `${((id - 1) * 100) / 15}%`,
+        }}
       />
       {value}
     </span>
@@ -93,17 +103,17 @@ function PortHud() {
 }
 
 function harborBackground(now: Date | null) {
-  if (!now) return ''
+  if (!now) return undefined
   const hour = now.getHours()
-  if (hour < 5 || hour >= 20)
-    return "bg-[url('../assets/poi-preview-harbor-night.webp')]"
-  if (hour < 8) return "bg-[url('../assets/poi-preview-harbor-dawn.webp')]"
-  if (hour < 17) return "bg-[url('../assets/poi-preview-harbor.webp')]"
-  return "bg-[url('../assets/poi-preview-harbor-dusk.webp')]"
+  if (hour < 5 || hour >= 20) return `url(${harborNight})`
+  if (hour < 8) return `url(${harborDawn})`
+  if (hour < 17) return `url(${harborDay})`
+  return `url(${harborDusk})`
 }
 
 export function PoiPreviewGame({ mac }: { mac: boolean }) {
   const now = usePortTime()
+  const backgroundImage = harborBackground(now)
   return (
     <div
       className="poi-game-scene @container relative flex aspect-5/3 w-full flex-col overflow-hidden bg-[#262523] font-[family-name:Arial,'Yu_Gothic',sans-serif] text-white"
@@ -120,11 +130,13 @@ export function PoiPreviewGame({ mac }: { mac: boolean }) {
       <PortHud />
       <span
         className={`${commandSprite} top-0 left-0 z-[3] h-[15cqw] w-[14.5cqw] bg-position-[-45cqw_0]`}
+        style={commandSpriteStyle}
       >
         <span className="sr-only">母港</span>
       </span>
       <div
-        className={`kc-stage relative isolate flex-1 bg-[#ac9875] bg-cover bg-top bg-no-repeat ${harborBackground(now)}`}
+        className="kc-stage relative isolate flex-1 bg-[#ac9875] bg-cover bg-top bg-no-repeat"
+        style={backgroundImage ? { backgroundImage } : undefined}
       >
         <img
           className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
@@ -136,7 +148,11 @@ export function PoiPreviewGame({ mac }: { mac: boolean }) {
         />
         <div className="kc-compass-menu absolute inset-0 z-[1]">
           {commands.map(([name, position]) => (
-            <span key={name} className={`kc-gear ${commandSprite} ${position}`}>
+            <span
+              key={name}
+              className={`kc-gear ${commandSprite} ${position}`}
+              style={commandSpriteStyle}
+            >
               <span className="sr-only">{name}</span>
             </span>
           ))}

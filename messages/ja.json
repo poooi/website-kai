@@ -245,5 +245,14 @@
   "previewPrefUpdates": "起動時に更新を確認",
   "previewPrefSummary": "艦これ用のオープンソース・クロスプラットフォームブラウザ",
   "previewPrefGuide": "利用ガイド",
-  "previewPrefMegabytes": "MB"
+  "previewPrefMegabytes": "MB",
+  "exploreInteractiveHint": "下の機能を選ぶと poi の画面が該当箇所に切り替わります。ウィンドウ内を直接操作することもできます。",
+  "exploreFeatureControls": "画面・音声の操作",
+  "exploreFeatureProxy": "プロキシ設定と転送",
+  "exploreFeatureOverview": "提督・資源・艦隊一覧",
+  "exploreFeatureDocks": "遠征・入渠・建造・任務",
+  "exploreFeatureAlerts": "通知と出撃前チェック",
+  "exploreFeatureAppearance": "外観・レイアウト設定",
+  "exploreFeatureLanguages": "多言語インターフェース",
+  "exploreFeaturePlugins": "プラグイン拡張"
 }

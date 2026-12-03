@@ -5,10 +5,6 @@ import {
 } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { compare } from 'compare-versions'
-import sanitize from 'rehype-sanitize'
-import stringify from 'rehype-stringify'
-import { remark } from 'remark'
-import rehype from 'remark-rehype'
 
 import {
   fetchPoiVersions,
@@ -19,6 +15,7 @@ import { isSupportedLocale, type SupportedLocale } from '~/lib/i18n-routing'
 import {
   detectRequestPlatform,
   getDownloadLink,
+  type OS,
   type RequestPlatformResult,
   Target,
 } from '~/lib/target'
@@ -32,8 +29,6 @@ const exploreContentByLocale = import.meta.glob<string>(
     import: 'default',
   },
 )
-
-const exploreHtmlByLocale = new Map<SupportedLocale, string>()
 
 // Upstream no longer supports 32-bit Windows.
 const supportedTargets: Target[] = Object.values(Target).filter(
@@ -104,24 +99,66 @@ export const loadRequestAwarePageData = async () => {
   return buildDownloadData(poiVersions, platform)
 }
 
-export const loadExploreHtml = async (locale: string = getLocale()) => {
+export interface ExploreContent {
+  aboutHeading: string
+  aboutParagraphs: string[]
+  featuresHeading: string
+  features: string[]
+}
+
+const exploreContentCache = new Map<SupportedLocale, ExploreContent>()
+
+const parseExploreMarkdown = (markdown: string): ExploreContent => {
+  let section: 'about' | 'features' | null = null
+  let aboutHeading = ''
+  let featuresHeading = ''
+  const aboutParagraphs: string[] = []
+  const features: string[] = []
+
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line) continue
+    if (line.startsWith('## ')) {
+      const heading = line.slice(3).trim()
+      if (!aboutHeading) {
+        aboutHeading = heading
+        section = 'about'
+      } else {
+        featuresHeading = heading
+        section = 'features'
+      }
+      continue
+    }
+    if (section === 'about') {
+      aboutParagraphs.push(line)
+    } else if (section === 'features' && line.startsWith('- ')) {
+      features.push(line.slice(2).trim())
+    }
+  }
+
+  return { aboutHeading, aboutParagraphs, featuresHeading, features }
+}
+
+export const loadExploreData = async (
+  locale: string = getLocale(),
+): Promise<{ content: ExploreContent; os: OS }> => {
   const supportedLocale = requireSupportedLocale(locale)
-  const cachedHtml = exploreHtmlByLocale.get(supportedLocale)
-  if (cachedHtml !== undefined) {
-    return cachedHtml
-  }
-
-  const content =
-    exploreContentByLocale[`../contents/explore/${supportedLocale}.md`]
+  let content = exploreContentCache.get(supportedLocale)
   if (!content) {
-    // TanStack route loaders consume thrown Responses for HTTP status control.
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
-    throw new Response('', { status: 404 })
+    const raw =
+      exploreContentByLocale[`../contents/explore/${supportedLocale}.md`]
+    if (!raw) {
+      // TanStack route loaders consume thrown Responses for HTTP status control.
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw new Response('', { status: 404 })
+    }
+    content = parseExploreMarkdown(raw)
+    exploreContentCache.set(supportedLocale, content)
   }
 
-  const html = (
-    await remark().use(rehype).use(sanitize).use(stringify).process(content)
-  ).toString()
-  exploreHtmlByLocale.set(supportedLocale, html)
-  return html
+  const headers =
+    typeof document === 'undefined' ? getCurrentRequestHeaders() : new Headers()
+  const platform = await detectRequestPlatform(headers)
+
+  return { content, os: platform.os }
 }
