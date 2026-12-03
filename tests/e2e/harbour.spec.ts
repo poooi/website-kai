@@ -325,7 +325,9 @@ test('drives the centered poi preview from explore features and transitions from
     .click()
   await expect(page).toHaveURL('http://127.0.0.1:3002/en/explore')
 
-  const exploreWindow = page.locator('.poi-preview-window')
+  const exploreWindow = page.locator(
+    'section[aria-labelledby="explore-features"] .poi-preview-window',
+  )
   await expect(exploreWindow).toBeVisible()
   await expect(exploreWindow).toHaveCSS('view-transition-name', 'poi-preview')
   const exploreBox = await exploreWindow.boundingBox()
@@ -370,7 +372,7 @@ test('drives the centered poi preview from explore features and transitions from
 
   await page.getByRole('link', { name: 'Return to home page' }).click()
   await expect(page).toHaveURL('http://127.0.0.1:3002/en')
-  const returnedWindow = page.locator('.poi-preview-window')
+  const returnedWindow = page.locator('.harbour-home .poi-preview-window')
   await expect(returnedWindow).toBeVisible()
   await expect(
     returnedWindow.getByRole('button', { name: 'Overview', exact: true }),
