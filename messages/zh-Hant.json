@@ -246,6 +246,7 @@
   "previewPrefSummary": "開源的跨平台《艦隊 Collection》瀏覽器",
   "previewPrefGuide": "使用指南",
   "previewPrefMegabytes": "MB",
+  "exploreFeaturePreview": "互動式功能預覽",
   "exploreInteractiveHint": "點擊下方功能可在 poi 視窗中定位對應介面，也可以直接在視窗內自由操作。",
   "exploreFeatureControls": "畫面與聲音控制",
   "exploreFeatureProxy": "網路代理與資料轉送",
@@ -254,5 +255,7 @@
   "exploreFeatureAlerts": "通知與出擊檢查",
   "exploreFeatureAppearance": "外觀與配置自訂",
   "exploreFeatureLanguages": "多語言介面",
-  "exploreFeaturePlugins": "外掛擴充"
+  "exploreFeaturePlugins": "外掛擴充",
+  "explorePreviousFeature": "上一項功能",
+  "exploreNextFeature": "下一項功能"
 }

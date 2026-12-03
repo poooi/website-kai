@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useSetAtom } from 'jotai'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { PageHeader } from '~/components/page-header'
 import { PageProse } from '~/components/page-prose'
@@ -12,6 +13,7 @@ import {
   type PreviewPreset,
 } from '~/components/poi-preview-state'
 import { Transition } from '~/components/transition'
+import { Button } from '~/components/ui/button'
 import { loadExploreData } from '~/lib/page-data'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -139,6 +141,7 @@ function ExplorePage() {
   const { content, os } = Route.useLoaderData()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [highlight, setHighlight] = useState<PreviewHighlight>(null)
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const applyPreviewPreset = useSetAtom(applyPreviewPresetAtom)
   const resetPreviewState = useSetAtom(resetPreviewStateAtom)
@@ -149,8 +152,10 @@ function ExplorePage() {
     }
   }, [resetPreviewState])
 
-  function selectFeature(index: number) {
-    if (activeIndex === index) {
+  const featureCount = Math.min(content.features.length, exploreFeatures.length)
+
+  function selectFeature(index: number, { toggle = true } = {}) {
+    if (toggle && activeIndex === index) {
       setActiveIndex(null)
       setHighlight(null)
       resetPreviewState()
@@ -162,6 +167,21 @@ function ExplorePage() {
     setActiveIndex(index)
     setHighlight(preset.highlight)
     applyPreviewPreset(preset)
+    buttonRefs.current[index]?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    })
+  }
+
+  function stepFeature(delta: -1 | 1) {
+    if (featureCount === 0) return
+    const next =
+      activeIndex === null
+        ? delta > 0
+          ? 0
+          : featureCount - 1
+        : (activeIndex + delta + featureCount) % featureCount
+    selectFeature(next, { toggle: false })
   }
 
   function handleManualPreviewInteract() {
@@ -169,11 +189,17 @@ function ExplorePage() {
     setHighlight(null)
   }
 
+  const activeDescription =
+    activeIndex !== null ? content.features[activeIndex] : undefined
+
   return (
     <Transition>
       <PageHeader title={m.explore()} />
 
-      <section aria-labelledby="explore-features" className="space-y-8">
+      <section aria-labelledby="explore-preview">
+        <h2 id="explore-preview" className="sr-only">
+          {m.exploreFeaturePreview()}
+        </h2>
         <div className="mx-auto w-full max-w-[1080px]">
           <PoiPreview
             os={os}
@@ -181,63 +207,114 @@ function ExplorePage() {
             onInteract={handleManualPreviewInteract}
             animateEntry={false}
           />
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            {m.exploreInteractiveHint()}
-          </p>
-        </div>
 
-        <div className="space-y-4 pt-2">
-          <h2
-            id="explore-features"
-            className="text-2xl font-semibold tracking-tight text-foreground"
-          >
-            {content.featuresHeading}
-          </h2>
-          <div className="grid grid-cols-1 gap-x-10 gap-y-2 sm:grid-cols-2">
-            {content.features.map((description, index) => {
-              const feature = exploreFeatures[index]
-              const isActive = activeIndex === index
-              return (
-                <button
-                  key={feature?.id ?? index}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => selectFeature(index)}
-                  className={cn(
-                    'group cursor-pointer border-t border-border px-3 py-4 text-left transition-colors duration-150',
-                    isActive
-                      ? 'border-t-2 border-navigation bg-accent/40'
-                      : 'hover:bg-accent/20',
-                  )}
-                >
-                  <span
+          <div className="mt-4 space-y-3">
+            <div
+              role="group"
+              aria-labelledby="explore-preview"
+              className="-mx-1 flex [scrollbar-width:thin] gap-1.5 overflow-x-auto px-1 py-0.5 md:mx-0 md:grid md:grid-cols-4 md:gap-2 md:overflow-visible md:px-0 md:py-0"
+            >
+              {content.features.slice(0, featureCount).map((_, index) => {
+                const feature = exploreFeatures[index]!
+                const isActive = activeIndex === index
+                return (
+                  <button
+                    key={feature.id}
+                    ref={(el) => {
+                      buttonRefs.current[index] = el
+                    }}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => selectFeature(index)}
                     className={cn(
-                      'block text-base font-semibold transition-colors duration-150',
+                      'min-h-10 shrink-0 cursor-pointer rounded-md border px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors duration-150 md:shrink md:whitespace-normal',
                       isActive
-                        ? 'text-navigation'
-                        : 'text-foreground group-hover:text-navigation',
+                        ? 'border-navigation bg-accent/50 text-navigation'
+                        : 'border-border/80 text-foreground hover:border-navigation/60 hover:bg-accent/25 hover:text-navigation',
                     )}
                   >
-                    {feature?.title()}
-                  </span>
-                  <span className="mt-1.5 block text-base/7 text-copy">
-                    {description}
-                  </span>
-                </button>
-              )
-            })}
+                    {feature.title()}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="flex items-start justify-between gap-4 border-t border-border pt-3">
+              <p
+                className={cn(
+                  'min-h-10 flex-1 text-base/7',
+                  activeDescription ? 'text-copy' : 'text-muted-foreground',
+                )}
+                aria-live="polite"
+              >
+                {activeDescription ?? m.exploreInteractiveHint()}
+              </p>
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="mr-1 font-mono text-xs text-muted-foreground tabular-nums">
+                  {activeIndex !== null ? activeIndex + 1 : '–'} /{' '}
+                  {featureCount}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={m.explorePreviousFeature()}
+                  title={m.explorePreviousFeature()}
+                  onClick={() => stepFeature(-1)}
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={m.exploreNextFeature()}
+                  title={m.exploreNextFeature()}
+                  onClick={() => stepFeature(1)}
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mt-14 border-t border-border pt-10">
+      <section className="mt-12 border-t border-border pt-10">
         <PageProse>
           <h2>{content.aboutHeading}</h2>
           {content.aboutParagraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
         </PageProse>
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+
+        <details className="group mt-8 border-t border-border pt-5">
+          <summary
+            id="explore-features"
+            className="flex cursor-pointer list-none items-center justify-between gap-2 text-lg font-semibold text-foreground transition-colors duration-150 hover:text-navigation [&::-webkit-details-marker]:hidden"
+          >
+            {content.featuresHeading}
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <ul className="mt-4 grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2">
+            {content.features.map((description, index) => (
+              <li
+                key={exploreFeatures[index]?.id ?? index}
+                className="border-t border-border/60 pt-3 text-base/7 text-copy"
+              >
+                <strong className="block font-semibold text-foreground">
+                  {exploreFeatures[index]?.title()}
+                </strong>
+                {description}
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link className="text-link text-base font-medium" to="/plugins">
             {m.plugins()} <span aria-hidden="true">→</span>
           </Link>

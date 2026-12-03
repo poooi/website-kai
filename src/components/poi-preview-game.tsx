@@ -1,11 +1,7 @@
-import harborDawn from '~/assets/poi-preview-harbor-dawn.webp'
-import harborDusk from '~/assets/poi-preview-harbor-dusk.webp'
-import harborNight from '~/assets/poi-preview-harbor-night.webp'
-import harborDay from '~/assets/poi-preview-harbor.webp'
 import itemIcons from '~/assets/poi-preview-icons.webp'
 import portCommands from '~/assets/poi-preview-port-commands.webp'
-import secretary from '~/assets/poi-preview-secretary.webp'
 import { PoiPortClock, usePortTime } from './poi-port-clock'
+import { getPortScene } from './poi-port-scene'
 
 // These isolated command emblems come from the game in the poooi/poi README.
 // https://user-images.githubusercontent.com/3816900/58731579-ae9fb480-8421-11e9-8a28-f7002f84c0ae.png
@@ -102,18 +98,9 @@ function PortHud() {
   )
 }
 
-function harborBackground(now: Date | null) {
-  if (!now) return undefined
-  const hour = now.getHours()
-  if (hour < 5 || hour >= 20) return `url(${harborNight})`
-  if (hour < 8) return `url(${harborDawn})`
-  if (hour < 17) return `url(${harborDay})`
-  return `url(${harborDusk})`
-}
-
-export function PoiPreviewGame({ mac }: { mac: boolean }) {
-  const now = usePortTime()
-  const backgroundImage = harborBackground(now)
+export function PoiPreviewGame({ mac, time }: { mac: boolean; time?: Date }) {
+  const now = usePortTime(time)
+  const scene = now && getPortScene(now)
   return (
     <div
       className="poi-game-scene @container relative flex aspect-5/3 w-full flex-col overflow-hidden bg-[#262523] font-[family-name:Arial,'Yu_Gothic',sans-serif] text-white"
@@ -136,16 +123,22 @@ export function PoiPreviewGame({ mac }: { mac: boolean }) {
       </span>
       <div
         className="kc-stage relative isolate flex-1 bg-[#ac9875] bg-cover bg-top bg-no-repeat"
-        style={backgroundImage ? { backgroundImage } : undefined}
+        style={
+          scene?.harbor
+            ? { backgroundImage: `url(${scene.harbor})` }
+            : undefined
+        }
       >
-        <img
-          className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
-          src={secretary}
-          alt=""
-          width="512"
-          height="768"
-          decoding="async"
-        />
+        {scene && (
+          <img
+            className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
+            src={scene.secretary}
+            alt=""
+            width="512"
+            height="768"
+            decoding="async"
+          />
+        )}
         <div className="kc-compass-menu absolute inset-0 z-[1]">
           {commands.map(([name, position]) => (
             <span
