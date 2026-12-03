@@ -8,9 +8,15 @@ import {
   faTv,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useState, type ReactNode } from 'react'
+import { useAtom } from 'jotai'
+import type { ReactNode } from 'react'
 import { m } from '~/paraglide/messages'
 import poiLogo from '~/assets/poi.svg?url'
+import {
+  previewProxyAtom,
+  previewSettingsPaneAtom,
+  type PreviewProxy,
+} from './poi-preview-state'
 
 // In port, plugin-prophet displays the current fleet. There is no enemy or
 // result until a sortie starts (battle-view-area.tsx and ship-view/index.tsx).
@@ -194,7 +200,7 @@ function Display() {
   )
 }
 function Network() {
-  const [proxy, setProxy] = useState('none')
+  const [proxy, setProxy] = useAtom(previewProxyAtom)
   return (
     <Section title={m.previewPrefProxy()}>
       <label className={settingRow}>
@@ -202,7 +208,7 @@ function Network() {
         <select
           className={`${settingField} max-w-[65%] appearance-auto`}
           value={proxy}
-          onChange={(e) => setProxy(e.target.value)}
+          onChange={(e) => setProxy(e.target.value as PreviewProxy)}
         >
           {[
             ['none', m.previewPrefNoProxy()],
@@ -299,8 +305,8 @@ function About() {
   )
 }
 const panes = [General, Gaming, Display, Network, Plugins, About] as const
-export function PreviewSettings() {
-  const [active, setActive] = useState(0)
+export function PreviewSettings({ onInteract }: { onInteract?: () => void }) {
+  const [active, setActive] = useAtom(previewSettingsPaneAtom)
   const Pane = panes[active]!
   return (
     <div className="flex h-full min-h-0 flex-col text-[clamp(10.5px,1.55cqw,13px)] leading-[1.45] text-(--poi-fg)">
@@ -317,7 +323,10 @@ export function PreviewSettings() {
             title={label()}
             aria-label={label()}
             aria-pressed={active === i}
-            onClick={() => setActive(i)}
+            onClick={() => {
+              onInteract?.()
+              setActive(i)
+            }}
           >
             <FontAwesomeIcon icon={icon} />
             {active === i && label()}

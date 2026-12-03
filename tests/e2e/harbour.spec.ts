@@ -305,3 +305,77 @@ test('preserves localized social links and attributes the map directly', async (
     ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
   }
 })
+
+test('drives the centered poi preview from explore features and transitions from home', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/en')
+
+  const homeWindow = page.locator('.poi-preview-window')
+  await expect(homeWindow).toBeVisible()
+  await expect(homeWindow).toHaveCSS('view-transition-name', 'poi-preview')
+  const homeBox = await homeWindow.boundingBox()
+  expect(homeBox).not.toBeNull()
+  expect(homeBox!.x + homeBox!.width / 2).toBeGreaterThan(720)
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Explore/ })
+    .click()
+  await expect(page).toHaveURL('http://127.0.0.1:3002/en/explore')
+
+  const exploreWindow = page.locator('.poi-preview-window')
+  await expect(exploreWindow).toBeVisible()
+  await expect(exploreWindow).toHaveCSS('view-transition-name', 'poi-preview')
+  const exploreBox = await exploreWindow.boundingBox()
+  expect(exploreBox).not.toBeNull()
+  expect(Math.abs(exploreBox!.x + exploreBox!.width / 2 - 720)).toBeLessThan(24)
+
+  const initialSize = await exploreWindow.evaluate((el) => [
+    el.clientWidth,
+    el.clientHeight,
+  ])
+
+  const controlsFeature = page.getByRole('button', { name: /Game controls/ })
+  await controlsFeature.click()
+  await expect(controlsFeature).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    exploreWindow.getByRole('button', { name: 'Refresh game', exact: true }),
+  ).toBeVisible()
+  await controlsFeature.click()
+  await expect(controlsFeature).toHaveAttribute('aria-pressed', 'false')
+  await expect(
+    exploreWindow.getByRole('button', { name: 'Refresh game', exact: true }),
+  ).toHaveCount(0)
+
+  const proxyFeature = page.getByRole('button', { name: /Network proxy/ })
+  await proxyFeature.click()
+  await expect(proxyFeature).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    exploreWindow.getByRole('button', { name: 'Network', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(exploreWindow.locator('select')).toHaveValue('socks5')
+
+  const pluginsFeature = page.getByRole('button', { name: /Plugin extensions/ })
+  await pluginsFeature.click()
+  await expect(pluginsFeature).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    exploreWindow.getByRole('button', { name: 'Prophet', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+
+  expect(
+    await exploreWindow.evaluate((el) => [el.clientWidth, el.clientHeight]),
+  ).toEqual(initialSize)
+
+  await page.getByRole('link', { name: 'Return to home page' }).click()
+  await expect(page).toHaveURL('http://127.0.0.1:3002/en')
+  const returnedWindow = page.locator('.poi-preview-window')
+  await expect(returnedWindow).toBeVisible()
+  await expect(
+    returnedWindow.getByRole('button', { name: 'Overview', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    returnedWindow.getByRole('button', { name: 'Refresh game', exact: true }),
+  ).toHaveCount(0)
+})

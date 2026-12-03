@@ -15,35 +15,72 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useAtom } from 'jotai'
 
+import poiMonochrome from '~/assets/poi_monochrome.svg?url'
+import poiMonochromeDark from '~/assets/poi_monochrome_dark.svg?url'
 import { OS } from '~/lib/target'
 import { m } from '~/paraglide/messages'
 import { PoiPreviewGame } from './poi-preview-game'
 import { PoiPreviewPanel } from './poi-preview-panel'
 import { PoiPreviewFrame } from './poi-preview-frame'
+import {
+  markPoiPreviewLoaded,
+  previewExpandedStatusAtom,
+  previewLockedAtom,
+  previewLogAtom,
+  previewMutedAtom,
+  type PreviewHighlight,
+} from './poi-preview-state'
+
+markPoiPreviewLoaded()
 
 const statusButton =
   'grid min-w-[1.55em] cursor-pointer place-items-center self-stretch hover:bg-(--poi-tag) hover:text-(--poi-accent) aria-pressed:bg-(--poi-tag) aria-pressed:text-(--poi-accent)'
 
-export function PoiPreview({ os }: { os: OS }) {
+export function PoiPreview({
+  os,
+  highlight = null,
+  onInteract,
+  animateEntry = true,
+}: {
+  os: OS
+  highlight?: PreviewHighlight
+  onInteract?: () => void
+  animateEntry?: boolean
+}) {
   const mac = os === OS.macos
-  const [muted, setMuted] = useState(false)
-  const [expanded, setExpanded] = useState(false)
-  const [locked, setLocked] = useState(true)
-  const [log, setLog] = useState(
-    () =>
-      `${m.previewDataReceived()}: POST /kcsapi/api_req_member/set_friendly_request`,
-  )
+  const [muted, setMuted] = useAtom(previewMutedAtom)
+  const [expanded, setExpanded] = useAtom(previewExpandedStatusAtom)
+  const [locked, setLocked] = useAtom(previewLockedAtom)
+  const [storedLog, setStoredLog] = useAtom(previewLogAtom)
+  const log =
+    storedLog ??
+    `${m.previewDataReceived()}: POST /kcsapi/api_req_member/set_friendly_request`
+  const setLog = (next: string) => {
+    onInteract?.()
+    setStoredLog(next)
+  }
   const SoundIcon = muted ? VolumeX : Volume2
 
   return (
     <PoiPreviewFrame
       mac={mac}
       label={`poi · ${m.kanColleBrowser()}`}
+      animateEntry={animateEntry}
+      statusHighlighted={highlight === 'status'}
       menu={
         <>
-          <i className="size-[1.4em] bg-[url('../assets/poi_monochrome.svg')] bg-contain bg-center bg-no-repeat dark:bg-[url('../assets/poi_monochrome_dark.svg')]" />{' '}
+          <img
+            src={poiMonochrome}
+            alt=""
+            className="size-[1.4em] dark:hidden"
+          />
+          <img
+            src={poiMonochromeDark}
+            alt=""
+            className="hidden size-[1.4em] dark:block"
+          />{' '}
           poi <span>{m.previewMenuView()}</span>
           <span>{m.theme()}</span>
           <span>{m.previewMenuHelp()}</span>
@@ -55,7 +92,13 @@ export function PoiPreview({ os }: { os: OS }) {
         </>
       }
       game={<PoiPreviewGame mac={mac} />}
-      panel={<PoiPreviewPanel onLog={setLog} />}
+      panel={
+        <PoiPreviewPanel
+          onLog={setLog}
+          highlight={highlight}
+          onInteract={onInteract}
+        />
+      }
       status={
         <>
           <button
@@ -158,7 +201,10 @@ export function PoiPreview({ os }: { os: OS }) {
             title={m.previewMore()}
             aria-label={m.previewMore()}
             aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
+            onClick={() => {
+              onInteract?.()
+              setExpanded(!expanded)
+            }}
           >
             {expanded ? <ChevronLeft /> : <ChevronRight />}
           </button>

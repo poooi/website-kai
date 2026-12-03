@@ -164,11 +164,41 @@
   }
 }
 
+/* Shared element view transition between home and explore for the poi window. */
+[data-site-header] {
+  view-transition-name: site-header;
+}
+
+.poi-preview-window {
+  view-transition-name: poi-preview;
+}
+
+::view-transition-group(site-header) {
+  z-index: 40;
+}
+
+::view-transition-group(poi-preview) {
+  z-index: 20;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -57,6 +57,7 @@ export const Header = () => {
       <div className="mx-[2.7%] grid min-h-[72px] grid-cols-[auto_1fr_auto] items-center gap-x-8 border-b px-[2.2%] font-semibold max-[1099px]:grid-cols-[auto_1fr] max-[1099px]:gap-y-1 max-[1099px]:pt-3 max-[700px]:mx-[6%] max-[700px]:px-0">
         <Link
           to="/"
+          viewTransition={pathname === '/explore'}
           activeOptions={{ exact: true }}
           aria-label={m.returnToHomepage()}
           aria-current={pathname === '/' ? 'page' : undefined}
@@ -69,6 +70,7 @@ export const Header = () => {
             <Link
               key={path}
               to={path}
+              viewTransition={pathname === '/' && path === '/explore'}
               activeOptions={{ exact: true }}
               aria-current={pathname === path ? 'page' : undefined}
               className="inline-flex items-center justify-center border-b-2 border-transparent px-1 py-4 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:border-navigation aria-[current=page]:text-navigation"
@@ -105,6 +107,7 @@ export const Header = () => {
                 >
                   <Link
                     to={path}
+                    viewTransition={pathname === '/' && path === '/explore'}
                     activeOptions={{ exact: true }}
                     aria-current={pathname === path ? 'page' : undefined}
                     onClick={closeMobileNav}

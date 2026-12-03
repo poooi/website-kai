@@ -245,5 +245,14 @@
   "previewPrefUpdates": "启动时检查更新",
   "previewPrefSummary": "开源的跨平台《舰队 Collection》浏览器",
   "previewPrefGuide": "使用指南",
-  "previewPrefMegabytes": "MB"
+  "previewPrefMegabytes": "MB",
+  "exploreInteractiveHint": "点击下方功能可在 poi 窗口中定位对应界面，也可以直接在窗口内自由操作。",
+  "exploreFeatureControls": "画面与声音控制",
+  "exploreFeatureProxy": "网络代理与数据转发",
+  "exploreFeatureOverview": "提督、资源与舰队总览",
+  "exploreFeatureDocks": "远征、入渠、建造与任务",
+  "exploreFeatureAlerts": "通知与出击检查",
+  "exploreFeatureAppearance": "外观与布局自定义",
+  "exploreFeatureLanguages": "多语言界面",
+  "exploreFeaturePlugins": "插件扩展"
 }

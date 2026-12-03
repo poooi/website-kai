@@ -12,19 +12,28 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useState } from 'react'
+import { useAtom } from 'jotai'
 import { m } from '~/paraglide/messages'
 import {
   PreviewSettings,
   PreviewProphet,
   PreviewPluginDrawer,
 } from './poi-preview-extras'
+import {
+  previewDrawerAtom,
+  previewFleetAtom,
+  previewTabAtom,
+  type PreviewHighlight,
+  type PreviewTab,
+} from './poi-preview-state'
 import itemIcons from '~/assets/poi-preview-icons.webp'
 import shipSilhouettes from '~/assets/poi-preview-silhouettes.webp'
 import { cn } from '~/lib/utils'
 
 const card =
   'min-h-0 min-w-0 rounded-[.24em] bg-white px-[.64em] py-[.36em] ring-1 ring-[#d6d9df] dark:bg-[#252a31] dark:ring-[#404854]'
+const highlightRing =
+  'ring-2 ring-(--poi-accent) ring-inset dark:ring-(--poi-accent)'
 const slotRow = 'flex items-center gap-[.55em] text-[.87em] whitespace-nowrap'
 const dockGrid =
   'docks grid grid-rows-[repeat(4,minmax(1.32em,1fr))] items-center'
@@ -295,7 +304,6 @@ const tags = {
   AV: m.previewPanelSeaplaneTender,
 }
 const roman = ['I', 'II', 'III', 'IV'] as const
-type Tab = Exclude<(typeof tabs)[number][0], 'plugins'>
 
 // Material and equipment artwork comes from poi/assets/svg/reconstructed.
 function ItemIcon({ index, label }: { index: number; label: string }) {
@@ -538,9 +546,14 @@ function FleetView({
   )
 }
 
-function DockPanels() {
+function DockPanels({ highlighted = false }: { highlighted?: boolean }) {
   return (
-    <div className="grid min-w-0 grid-rows-[repeat(2,minmax(max-content,8fr))_minmax(max-content,6fr)_minmax(max-content,10fr)] gap-[.35em]">
+    <div
+      className={cn(
+        'grid min-w-0 grid-rows-[repeat(2,minmax(max-content,8fr))_minmax(max-content,6fr)_minmax(max-content,10fr)] gap-[.35em] rounded-[.3em] transition-shadow duration-200',
+        highlighted && highlightRing,
+      )}
+    >
       <div className={cn(card, dockGrid)} aria-label={m.previewPanelDocking()}>
         {[m.previewPanelYuudachi(), m.previewPanelYukikaze()].map((name, i) => (
           <div key={name} className={slotRow}>
@@ -622,18 +635,29 @@ function DockPanels() {
   )
 }
 
-export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
-  const [tab, setTab] = useState<Tab>('overview')
-  const [drawer, setDrawer] = useState(false)
-  const [fleet, setFleet] = useState(0)
-  function selectTab(id: Tab) {
+export function PoiPreviewPanel({
+  onLog,
+  highlight = null,
+  onInteract,
+}: {
+  onLog: (text: string) => void
+  highlight?: PreviewHighlight
+  onInteract?: () => void
+}) {
+  const [tab, setTab] = useAtom(previewTabAtom)
+  const [drawer, setDrawer] = useAtom(previewDrawerAtom)
+  const [fleet, setFleet] = useAtom(previewFleetAtom)
+  function selectTab(id: PreviewTab) {
+    onInteract?.()
     setDrawer(false)
     setTab(id)
   }
   function selectFleet(id: number) {
+    onInteract?.()
     setFleet(id)
     if (id === 4) onLog(m.previewPanelAirbaseLog())
   }
+  const overviewCoreHighlight = highlight === 'overview-core' && highlightRing
   return (
     <div className="poi-client-panel flex min-h-0 min-w-0 flex-col bg-(--poi-bg) font-[Ubuntu,'Helvetica_Neue',Helvetica,Arial,'Microsoft_YaHei',sans-serif] text-[.9em] leading-[1.3] text-(--poi-fg) tabular-nums [&_button]:cursor-pointer [&_button:focus-visible]:outline-[.18em] [&_button:focus-visible]:outline-offset-[-.18em] [&_button:focus-visible]:outline-(--poi-accent) [&_button:focus-visible]:outline-solid">
       <div
@@ -650,9 +674,14 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
             title={label()}
             aria-expanded={id === 'plugins' ? drawer : undefined}
             aria-pressed={id === 'plugins' ? undefined : tab === id}
-            onClick={() =>
-              id === 'plugins' ? setDrawer(!drawer) : selectTab(id)
-            }
+            onClick={() => {
+              if (id === 'plugins') {
+                onInteract?.()
+                setDrawer(!drawer)
+              } else {
+                selectTab(id)
+              }
+            }}
           >
             <FontAwesomeIcon
               icon={id === 'plugins' && drawer ? faXmark : icon}
@@ -672,7 +701,8 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
               <div
                 className={cn(
                   card,
-                  'col-span-2 flex min-h-[2.65em] flex-wrap items-center gap-[.5em] text-[.86em] whitespace-nowrap',
+                  'col-span-2 flex min-h-[2.45em] flex-nowrap items-center gap-[.42em] overflow-hidden text-[.82em] whitespace-nowrap transition-shadow duration-200',
+                  overviewCoreHighlight,
                 )}
               >
                 <span>
@@ -696,7 +726,8 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
                 <div
                   className={cn(
                     card,
-                    'materials grid grid-cols-2 content-evenly',
+                    'materials grid grid-cols-2 content-evenly transition-shadow duration-200',
+                    overviewCoreHighlight,
                   )}
                   aria-label={m.previewPanelMaterials()}
                 >
@@ -711,33 +742,64 @@ export function PoiPreviewPanel({ onLog }: { onLog: (text: string) => void }) {
                     </span>
                   ))}
                 </div>
-                <div className={card}>
+                <div
+                  className={cn(
+                    card,
+                    'transition-shadow duration-200',
+                    overviewCoreHighlight,
+                  )}
+                >
                   <FleetView selected={fleet} onSelect={selectFleet} />
                 </div>
               </div>
-              <DockPanels />
+              <DockPanels highlighted={highlight === 'docks'} />
             </div>
           )}
           {tab === 'fleet' && (
-            <div className={cn(card, 'min-h-full px-[.65em] py-[.5em]')}>
+            <div
+              className={cn(
+                card,
+                'min-h-full px-[.65em] py-[.5em] transition-shadow duration-200',
+                highlight === 'fleet' && highlightRing,
+              )}
+            >
               <FleetView detailed selected={fleet} onSelect={selectFleet} />
             </div>
           )}
-          {tab === 'settings' && <PreviewSettings />}
+          {tab === 'settings' && (
+            <div
+              className={cn(
+                'h-full rounded-[.28em] transition-shadow duration-200',
+                highlight === 'settings' && highlightRing,
+              )}
+            >
+              <PreviewSettings onInteract={onInteract} />
+            </div>
+          )}
           {tab === 'prophet' && (
-            <PreviewProphet
-              ships={fleets[0]!.ships.map(([name, , , , hp, condition]) => ({
-                name: name(),
-                hp,
-                condition,
-              }))}
-            />
+            <div
+              className={cn(
+                'h-full rounded-[.28em] transition-shadow duration-200',
+                highlight === 'plugins' && highlightRing,
+              )}
+            >
+              <PreviewProphet
+                ships={fleets[0]!.ships.map(([name, , , , hp, condition]) => ({
+                  name: name(),
+                  hp,
+                  condition,
+                }))}
+              />
+            </div>
           )}
         </div>
         {drawer && (
           <PreviewPluginDrawer
             onSelect={() => selectTab('prophet')}
-            onClose={() => setDrawer(false)}
+            onClose={() => {
+              onInteract?.()
+              setDrawer(false)
+            }}
           />
         )}
       </div>

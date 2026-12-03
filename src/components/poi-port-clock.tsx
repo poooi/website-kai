@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
+let lastPortTime: Date | null = null
+
 export function usePortTime() {
-  const [now, setNow] = useState<Date | null>(null)
+  const [now, setNow] = useState<Date | null>(() =>
+    typeof document !== 'undefined' ? lastPortTime : null,
+  )
 
   useEffect(() => {
     let timer: number
@@ -11,6 +15,7 @@ export function usePortTime() {
       window.clearTimeout(timer)
       if (document.hidden) return
       const current = new Date()
+      lastPortTime = current
       setNow(current)
       timer = window.setTimeout(sync, 60_000 - (current.getTime() % 60_000))
     }
