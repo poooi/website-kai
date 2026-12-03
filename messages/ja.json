@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "通知と出撃前チェック",
   "exploreFeatureAppearance": "外観・レイアウト設定",
   "exploreFeatureLanguages": "多言語インターフェース",
-  "exploreFeaturePlugins": "プラグイン拡張"
+  "exploreFeaturePlugins": "プラグイン拡張",
+  "explorePreviousFeature": "前の機能",
+  "exploreNextFeature": "次の機能"
 }

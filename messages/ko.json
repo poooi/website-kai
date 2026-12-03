@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "알림 및 출격 전 확인",
   "exploreFeatureAppearance": "외관 및 레이아웃 설정",
   "exploreFeatureLanguages": "다국어 인터페이스",
-  "exploreFeaturePlugins": "플러그인 확장"
+  "exploreFeaturePlugins": "플러그인 확장",
+  "explorePreviousFeature": "이전 기능",
+  "exploreNextFeature": "다음 기능"
 }

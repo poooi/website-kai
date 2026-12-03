@@ -3,58 +3,82 @@ import { expect, test } from '@playwright/test'
 test.describe('home port clock', () => {
   test.use({ timezoneId: 'America/Los_Angeles' })
 
-  test('loads the local harbor scene and changes it at each time boundary', async ({
+  test('requests only the local pair and changes both layers at each time boundary', async ({
     page,
   }) => {
     // 12:59 UTC is 04:59 in Los Angeles in December.
     await page.clock.install({ time: new Date('2026-12-02T12:59:00Z') })
-    const requestedScenes = new Set<string>()
+    const requested = new Map<string, string>()
     page.on('request', (request) => {
-      const scene =
-        /\/poi-preview-harbor(?:-(dawn|dusk|night))?(?:-[\w-]+)?\.webp$/.exec(
-          new URL(request.url()).pathname,
+      const path = new URL(request.url()).pathname
+      const asset =
+        /\/((?:dawn|day|dusk|night)-(?:harbor|secretary))(?:-[\w-]+)?\.webp$/.exec(
+          path,
         )
-      if (scene) requestedScenes.add(scene[1] ?? 'day')
+      if (asset?.[1]) requested.set(path, asset[1])
     })
     await page.goto('/zh-Hans')
     const stage = page.locator('.kc-stage')
+    const secretary = page.locator('.kc-secretary')
     const clock = page.locator('.kc-clock')
+    const expected = new Set<string>()
+    async function expectScene(period: string) {
+      await expect(stage).toHaveCSS(
+        'background-image',
+        new RegExp(`/${period}-harbor`),
+      )
+      await expect(secretary).toHaveAttribute(
+        'src',
+        new RegExp(`/${period}-secretary`),
+      )
+      expected.add(`${period}-harbor`)
+      expected.add(`${period}-secretary`)
+      await expect
+        .poll(() => [...requested.values()].sort())
+        .toEqual([...expected].sort())
+    }
     await expect(clock).toHaveText('12/0204:59')
-    await expect(stage).toHaveCSS('background-image', /harbor-night/)
-    await expect.poll(() => [...requestedScenes]).toEqual(['night'])
+    await expectScene('night')
 
     await page.clock.pauseAt(new Date('2026-12-02T12:59:55Z'))
-    for (const [advance, time, scene, image] of [
-      [5000, '05:00', 'dawn', /harbor-dawn/],
-      [
-        3 * 3600_000,
-        '08:00',
-        'day',
-        /harbor(?!-(?:dawn|dusk|night))(?:-[\w-]+)?\.webp/,
-      ],
-      [9 * 3600_000, '17:00', 'dusk', /harbor-dusk/],
-      [3 * 3600_000, '20:00', 'night', /harbor-night/],
+    for (const [advance, time, period] of [
+      [5000, '05:00', 'dawn'],
+      [3 * 3600_000, '08:00', 'day'],
+      [9 * 3600_000, '17:00', 'dusk'],
+      [3 * 3600_000, '20:00', 'night'],
     ] as const) {
       await page.clock.fastForward(advance)
       await expect(clock).toHaveText(`12/02${time}`)
-      await expect(stage).toHaveCSS('background-image', image)
-      await expect.poll(() => requestedScenes.has(scene)).toBe(true)
+      await expectScene(period)
     }
-    expect([...requestedScenes]).toEqual(['night', 'dawn', 'day', 'dusk'])
   })
 
   test('follows local midnight and a system clock change', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-12-02T07:59:00Z') })
+    await page.clock.install({ time: new Date('2027-01-01T07:59:00Z') })
     await page.goto('/zh-Hans')
     const clock = page.locator('.kc-clock')
-    await expect(clock).toHaveText('12/0123:59')
-    await page.clock.pauseAt(new Date('2026-12-02T07:59:55Z'))
+    await expect(clock).toHaveText('12/3123:59')
+    const stage = page.locator('.kc-stage')
+    const secretary = page.locator('.kc-secretary')
+    await expect(stage).toHaveCSS('background-image', /night-harbor/)
+    await expect(secretary).toHaveAttribute('src', /night-secretary/)
+    const decemberHarbor = await stage.evaluate(
+      (el) => getComputedStyle(el).backgroundImage,
+    )
+    const decemberSecretary = (await secretary.getAttribute('src'))!
+    await page.clock.pauseAt(new Date('2027-01-01T07:59:55Z'))
     await page.clock.fastForward(5000)
-    await expect(clock).toHaveText('12/0200:00')
+    await expect(clock).toHaveText('01/0100:00')
+    await expect(stage).not.toHaveCSS('background-image', decemberHarbor)
+    await expect(secretary).not.toHaveAttribute('src', decemberSecretary)
+    await expect(stage).toHaveCSS('background-image', /night-harbor/)
+    await expect(secretary).toHaveAttribute('src', /night-secretary/)
 
     await page.clock.setSystemTime(new Date('2026-12-03T19:07:00Z'))
     await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await expect(clock).toHaveText('12/0311:07')
+    await expect(stage).toHaveCSS('background-image', /day-harbor/)
+    await expect(secretary).toHaveAttribute('src', /day-secretary/)
   })
 })
 
@@ -351,7 +375,10 @@ test('drives the centered poi preview from explore features and transitions from
     exploreWindow.getByRole('button', { name: 'Refresh game', exact: true }),
   ).toHaveCount(0)
 
-  const proxyFeature = page.getByRole('button', { name: /Network proxy/ })
+  const proxyFeature = page.getByRole('button', {
+    name: 'Network proxy',
+    exact: true,
+  })
   await proxyFeature.click()
   await expect(proxyFeature).toHaveAttribute('aria-pressed', 'true')
   await expect(
@@ -359,7 +386,18 @@ test('drives the centered poi preview from explore features and transitions from
   ).toHaveAttribute('aria-pressed', 'true')
   await expect(exploreWindow.locator('select')).toHaveValue('socks5')
 
-  const pluginsFeature = page.getByRole('button', { name: /Plugin extensions/ })
+  await page.getByRole('button', { name: 'Next feature', exact: true }).click()
+  await expect(
+    page.getByRole('button', {
+      name: 'Admiral, resources & fleets',
+      exact: true,
+    }),
+  ).toHaveAttribute('aria-pressed', 'true')
+
+  const pluginsFeature = page.getByRole('button', {
+    name: 'Plugin extensions',
+    exact: true,
+  })
   await pluginsFeature.click()
   await expect(pluginsFeature).toHaveAttribute('aria-pressed', 'true')
   await expect(

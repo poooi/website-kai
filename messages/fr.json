@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "Notifications et vérifications",
   "exploreFeatureAppearance": "Apparence et disposition",
   "exploreFeatureLanguages": "Interface multilingue",
-  "exploreFeaturePlugins": "Extensions et plugins"
+  "exploreFeaturePlugins": "Extensions et plugins",
+  "explorePreviousFeature": "Fonctionnalité précédente",
+  "exploreNextFeature": "Fonctionnalité suivante"
 }

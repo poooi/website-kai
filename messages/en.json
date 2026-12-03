@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "Notifications & sortie checks",
   "exploreFeatureAppearance": "Appearance & layout",
   "exploreFeatureLanguages": "Multi-language interface",
-  "exploreFeaturePlugins": "Plugin extensions"
+  "exploreFeaturePlugins": "Plugin extensions",
+  "explorePreviousFeature": "Previous feature",
+  "exploreNextFeature": "Next feature"
 }

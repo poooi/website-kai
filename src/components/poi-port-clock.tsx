@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react'
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
-let lastPortTime: Date | null = null
+let hasReadLocalTime = false
 
-export function usePortTime() {
+export function usePortTime(fixedTime?: Date) {
   const [now, setNow] = useState<Date | null>(() =>
-    typeof document !== 'undefined' ? lastPortTime : null,
+    typeof document !== 'undefined' && hasReadLocalTime ? new Date() : null,
   )
 
   useEffect(() => {
+    if (fixedTime) return
     let timer: number
     const sync = () => {
       window.clearTimeout(timer)
       if (document.hidden) return
       const current = new Date()
-      lastPortTime = current
+      hasReadLocalTime = true
       setNow(current)
       timer = window.setTimeout(sync, 60_000 - (current.getTime() % 60_000))
     }
@@ -27,9 +28,9 @@ export function usePortTime() {
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('focus', sync)
     }
-  }, [])
+  }, [fixedTime])
 
-  return now
+  return fixedTime ?? now
 }
 
 export function PoiPortClock({ now }: { now: Date | null }) {

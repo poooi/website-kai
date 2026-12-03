@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "通知與出擊檢查",
   "exploreFeatureAppearance": "外觀與配置自訂",
   "exploreFeatureLanguages": "多語言介面",
-  "exploreFeaturePlugins": "外掛擴充"
+  "exploreFeaturePlugins": "外掛擴充",
+  "explorePreviousFeature": "上一項功能",
+  "exploreNextFeature": "下一項功能"
 }

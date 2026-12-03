@@ -254,5 +254,7 @@
   "exploreFeatureAlerts": "通知与出击检查",
   "exploreFeatureAppearance": "外观与布局自定义",
   "exploreFeatureLanguages": "多语言界面",
-  "exploreFeaturePlugins": "插件扩展"
+  "exploreFeaturePlugins": "插件扩展",
+  "explorePreviousFeature": "上一项功能",
+  "exploreNextFeature": "下一项功能"
 }
