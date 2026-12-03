@@ -129,14 +129,16 @@ export function PoiPreviewGame({ mac, time }: { mac: boolean; time?: Date }) {
             : undefined
         }
       >
-        <img
-          className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
-          src={scene?.secretary}
-          alt=""
-          width="512"
-          height="768"
-          decoding="async"
-        />
+        {scene && (
+          <img
+            className="kc-secretary pointer-events-none absolute top-[1%] right-[4%] h-[113%] w-auto"
+            src={scene.secretary}
+            alt=""
+            width="512"
+            height="768"
+            decoding="async"
+          />
+        )}
         <div className="kc-compass-menu absolute inset-0 z-[1]">
           {commands.map(([name, position]) => (
             <span

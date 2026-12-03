@@ -349,9 +349,9 @@ test('drives the centered poi preview from explore features and transitions from
     .click()
   await expect(page).toHaveURL('http://127.0.0.1:3002/en/explore')
 
-  const exploreWindow = page.locator(
-    'section[aria-labelledby="explore-features"] .poi-preview-window',
-  )
+  const exploreWindow = page
+    .getByRole('region', { name: 'Interactive feature preview' })
+    .locator('.poi-preview-window')
   await expect(exploreWindow).toBeVisible()
   await expect(exploreWindow).toHaveCSS('view-transition-name', 'poi-preview')
   const exploreBox = await exploreWindow.boundingBox()

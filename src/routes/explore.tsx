@@ -196,7 +196,10 @@ function ExplorePage() {
     <Transition>
       <PageHeader title={m.explore()} />
 
-      <section aria-labelledby="explore-features">
+      <section aria-labelledby="explore-preview">
+        <h2 id="explore-preview" className="sr-only">
+          {m.exploreFeaturePreview()}
+        </h2>
         <div className="mx-auto w-full max-w-[1080px]">
           <PoiPreview
             os={os}
@@ -208,7 +211,7 @@ function ExplorePage() {
           <div className="mt-4 space-y-3">
             <div
               role="group"
-              aria-labelledby="explore-features"
+              aria-labelledby="explore-preview"
               className="-mx-1 flex [scrollbar-width:thin] gap-1.5 overflow-x-auto px-1 py-0.5 md:mx-0 md:grid md:grid-cols-4 md:gap-2 md:overflow-visible md:px-0 md:py-0"
             >
               {content.features.slice(0, featureCount).map((_, index) => {

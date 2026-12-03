@@ -246,6 +246,7 @@
   "previewPrefSummary": "오픈 소스 크로스 플랫폼 칸코레 브라우저",
   "previewPrefGuide": "사용 안내",
   "previewPrefMegabytes": "MB",
+  "exploreFeaturePreview": "대화형 기능 미리보기",
   "exploreInteractiveHint": "아래 기능을 선택하면 poi 창에서 해당 화면을 확인할 수 있으며, 창 안을 직접 조작해 볼 수도 있습니다.",
   "exploreFeatureControls": "화면 및 소리 제어",
   "exploreFeatureProxy": "프록시 설정 및 데이터 전달",

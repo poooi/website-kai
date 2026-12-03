@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
 let hasReadLocalTime = false
+const useIsomorphicLayoutEffect =
+  typeof document === 'undefined' ? useEffect : useLayoutEffect
 
 export function usePortTime(fixedTime?: Date) {
   const [now, setNow] = useState<Date | null>(() =>
     typeof document !== 'undefined' && hasReadLocalTime ? new Date() : null,
   )
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (fixedTime) return
     let timer: number
     const sync = () => {

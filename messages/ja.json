@@ -246,6 +246,7 @@
   "previewPrefSummary": "艦これ用のオープンソース・クロスプラットフォームブラウザ",
   "previewPrefGuide": "利用ガイド",
   "previewPrefMegabytes": "MB",
+  "exploreFeaturePreview": "機能のインタラクティブプレビュー",
   "exploreInteractiveHint": "下の機能を選ぶと poi の画面が該当箇所に切り替わります。ウィンドウ内を直接操作することもできます。",
   "exploreFeatureControls": "画面・音声の操作",
   "exploreFeatureProxy": "プロキシ設定と転送",

@@ -246,6 +246,7 @@
   "previewPrefSummary": "Open-source, cross-platform KanColle browser",
   "previewPrefGuide": "User guide",
   "previewPrefMegabytes": "MB",
+  "exploreFeaturePreview": "Interactive feature preview",
   "exploreInteractiveHint": "Choose a feature below to locate it in poi, or interact directly with the window.",
   "exploreFeatureControls": "Game controls",
   "exploreFeatureProxy": "Network proxy",
