@@ -547,14 +547,17 @@ function FleetView({
 }
 
 function DockPanels({ highlighted = false }: { highlighted?: boolean }) {
+  const dockCard = cn(
+    card,
+    'transition-shadow duration-200',
+    highlighted && highlightRing,
+  )
   return (
-    <div
-      className={cn(
-        'grid min-w-0 grid-rows-[repeat(2,minmax(max-content,8fr))_minmax(max-content,6fr)_minmax(max-content,10fr)] gap-[.35em] rounded-[.3em] transition-shadow duration-200',
-        highlighted && highlightRing,
-      )}
-    >
-      <div className={cn(card, dockGrid)} aria-label={m.previewPanelDocking()}>
+    <div className="grid min-w-0 grid-rows-[repeat(2,minmax(max-content,8fr))_minmax(max-content,6fr)_minmax(max-content,10fr)] gap-[.35em]">
+      <div
+        className={cn(dockCard, dockGrid)}
+        aria-label={m.previewPanelDocking()}
+      >
         {[m.previewPanelYuudachi(), m.previewPanelYukikaze()].map((name, i) => (
           <div key={name} className={slotRow}>
             <ShipPortrait className="h-[1.3em] flex-none" frame={i ? 6 : 4} />
@@ -579,7 +582,7 @@ function DockPanels({ highlighted = false }: { highlighted?: boolean }) {
         ))}
       </div>
       <div
-        className={cn(card, dockGrid)}
+        className={cn(dockCard, dockGrid)}
         aria-label={m.previewPanelConstruction()}
       >
         {[1, 2, 3, 4].map((i) => (
@@ -593,7 +596,7 @@ function DockPanels({ highlighted = false }: { highlighted?: boolean }) {
         ))}
       </div>
       <div
-        className={cn(card, 'flex flex-col justify-around')}
+        className={cn(dockCard, 'flex flex-col justify-around')}
         aria-label={m.previewPanelExpedition()}
       >
         {expeditions.map(([id, name, time]) => (
@@ -606,7 +609,7 @@ function DockPanels({ highlighted = false }: { highlighted?: boolean }) {
         ))}
       </div>
       <div
-        className={cn(card, 'flex flex-col gap-[.5em] pt-[.6em]')}
+        className={cn(dockCard, 'flex flex-col gap-[.5em] pt-[.6em]')}
         aria-label={m.previewPanelQuest()}
       >
         <div className={slotRow}>
