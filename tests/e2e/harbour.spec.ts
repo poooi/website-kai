@@ -394,6 +394,18 @@ test('drives the centered poi preview from explore features and transitions from
     }),
   ).toHaveAttribute('aria-pressed', 'true')
 
+  const docksFeature = page.getByRole('button', {
+    name: 'Expeditions, docks & quests',
+    exact: true,
+  })
+  await docksFeature.click()
+  for (const label of ['Docking', 'Construction', 'Expedition', 'Quest']) {
+    await expect(exploreWindow.getByLabel(label, { exact: true })).toHaveCSS(
+      'box-shadow',
+      /inset[^,]*2px|2px[^,]*inset/,
+    )
+  }
+
   const pluginsFeature = page.getByRole('button', {
     name: 'Plugin extensions',
     exact: true,
